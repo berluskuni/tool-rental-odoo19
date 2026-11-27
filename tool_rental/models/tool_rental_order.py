@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class ToolRentalOrder(models.Model):
@@ -42,6 +42,12 @@ class ToolRentalOrder(models.Model):
     actual_return_date = fields.Date(
         string="Actual Return Date",
         readonly=True,
+        tracking=True,
+    )
+    is_overdue = fields.Boolean(
+        string="Overdue",
+        default=False,
+        copy=False,
         tracking=True,
     )
     line_ids = fields.One2many(
@@ -92,7 +98,8 @@ class ToolRentalOrder(models.Model):
         for order in self:
             if order.state not in ("rented", "paid"):
                 continue
-            tool_ids = order.line_ids.mapped("tool_id").ids
+            regular_lines = order.line_ids.filtered(lambda l: not l.is_penalty)
+            tool_ids = regular_lines.mapped("tool_id").ids
             if not tool_ids:
                 continue
             if len(tool_ids) != len(set(tool_ids)):
@@ -120,6 +127,69 @@ class ToolRentalOrder(models.Model):
                     or _("New")
                 )
         return super().create(vals_list)
+
+    def action_issue(self):
+        for order in self:
+            if order.state != "draft":
+                raise UserError(_("Only draft orders can be issued."))
+            if not order.line_ids:
+                raise UserError(_("Cannot issue an order without tool lines."))
+            order.state = "rented"
+
+    def action_return(self):
+        self.ensure_one()
+        if self.state not in ("rented", "paid"):
+            raise UserError(_("Only rented or paid orders can be returned."))
+        today = fields.Date.context_today(self)
+        if self.planned_return_date and today > self.planned_return_date:
+            return {
+                "name": _("Late Return"),
+                "type": "ir.actions.act_window",
+                "res_model": "tool.rental.late.return.wizard",
+                "view_mode": "form",
+                "target": "new",
+                "context": {
+                    "default_order_id": self.id,
+                    "default_actual_return_date": today,
+                },
+            }
+        self.write({
+            "actual_return_date": today,
+            "state": "returned",
+            "is_overdue": False,
+        })
+        return True
+
+    def action_cancel(self):
+        for order in self:
+            if order.state not in ("draft", "rented"):
+                raise UserError(_("Only draft or rented orders can be cancelled."))
+            order.write({
+                "state": "cancelled",
+                "is_overdue": False,
+            })
+
+    @api.model
+    def _cron_check_overdue_orders(self):
+        today = fields.Date.context_today(self)
+        overdue_orders = self.search([
+            ("state", "in", ("rented", "paid")),
+            ("planned_return_date", "<", today),
+            ("is_overdue", "=", False),
+        ])
+        todo_type = self.env.ref("mail.mail_activity_data_todo", raise_if_not_found=False)
+        for order in overdue_orders:
+            order.is_overdue = True
+            if todo_type and order.user_id:
+                order.activity_schedule(
+                    activity_type_id=todo_type.id,
+                    summary=_("Overdue rental order %s") % order.name,
+                    note=_(
+                        "Order %s for customer %s is overdue (planned return: %s)."
+                    ) % (order.name, order.partner_id.display_name, order.planned_return_date),
+                    user_id=order.user_id.id,
+                    date_deadline=today,
+                )
 
 
 class ToolRentalOrderLine(models.Model):
