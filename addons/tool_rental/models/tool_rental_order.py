@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError, ValidationError, AccessError
 
 
 class ToolRentalOrder(models.Model):
@@ -167,6 +167,8 @@ class ToolRentalOrder(models.Model):
         return True
 
     def action_cancel(self):
+        if not self.env.user.has_group("tool_rental.group_tool_rental_manager"):
+            raise AccessError(_("Only Tool Rental Managers can cancel orders."))
         for order in self:
             if order.state not in ("draft", "rented"):
                 raise UserError(_("Only draft or rented orders can be cancelled."))
