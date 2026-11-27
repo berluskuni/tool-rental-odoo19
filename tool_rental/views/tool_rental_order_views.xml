@@ -41,6 +41,7 @@
                     <button name="action_cancel"
                             string="Cancel"
                             type="object"
+                            groups="tool_rental.group_tool_rental_manager"
                             invisible="state not in ('draft', 'rented')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,rented,paid,returned"/>
