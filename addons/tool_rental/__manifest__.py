@@ -12,6 +12,7 @@
     ],
     "data": [
         "data/ir_sequence_data.xml",
+        "data/ir_cron_data.xml",
         ],
     "installable": True,
     "application": True,
