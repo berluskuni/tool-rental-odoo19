@@ -1,0 +1,594 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* tool_rental
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 18:44+0000\n"
+"PO-Revision-Date: 2026-11-27 18:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_needaction
+msgid "Action Needed"
+msgstr "Потрібна дія"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_ids
+msgid "Activities"
+msgstr "Активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Оформлення виключення активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_state
+msgid "Activity State"
+msgstr "Стан активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Іконка типу активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__actual_return_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__actual_return_date
+msgid "Actual Return Date"
+msgstr "Фактична дата повернення"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/wizard/tool_rental_late_return_wizard.py:0
+msgid "Actual return date cannot be earlier than the issue date."
+msgstr "Фактична дата повернення не може бути ранішою за дату видачі."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_attachment_count
+msgid "Attachment Count"
+msgstr "Кількість вкладень"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__is_available
+msgid "Available"
+msgstr "Доступний"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_late_return_wizard_form
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_form
+msgid "Cancel"
+msgstr "Скасувати"
+
+#. module: tool_rental
+#: model:ir.model.fields.selection,name:tool_rental.selection__tool_rental_order__state__cancelled
+msgid "Cancelled"
+msgstr "Скасовано"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Cannot issue an order without tool lines."
+msgstr "Неможливо видати договір без рядків інструментів."
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_late_return_wizard_form
+msgid "Confirm Return"
+msgstr "Підтвердити повернення"
+
+#. module: tool_rental
+#: model:ir.model,name:tool_rental.model_res_partner
+msgid "Contact"
+msgstr "Контакт"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__create_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__create_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__create_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__create_uid
+msgid "Created by"
+msgstr "Створив"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__create_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__create_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__create_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__create_date
+msgid "Created on"
+msgstr "Дата створення"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__partner_id
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_search
+msgid "Customer"
+msgstr "Клієнт"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__daily_rate
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__daily_rate
+msgid "Daily Rate"
+msgstr "Ставка за день"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__days
+msgid "Days"
+msgstr "Кількість днів"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_res_partner__display_name
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__display_name
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__display_name
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__display_name
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__display_name
+msgid "Display Name"
+msgstr "Відображуване ім'я"
+
+#. module: tool_rental
+#: model:ir.model.fields.selection,name:tool_rental.selection__tool_rental_order__state__draft
+msgid "Draft"
+msgstr "Чернетка"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_follower_ids
+msgid "Followers"
+msgstr "Підписники"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Підписники (партнери)"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Іконка Font Awesome, напр. fa-tasks"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__has_message
+msgid "Has Message"
+msgstr "Є повідомлення"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_res_partner__id
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__id
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__id
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__id
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_exception_icon
+msgid "Icon"
+msgstr "Іконка"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Іконка для позначення виключної активності."
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Якщо позначено, нові повідомлення потребують вашої уваги."
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__message_has_error
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Якщо позначено, деякі повідомлення мають помилку доставки."
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_late_return_wizard_form
+msgid ""
+"If the actual return date is later than the planned return date, a penalty "
+"line (1.5x daily rate per overdue day) will be added automatically."
+msgstr ""
+"Якщо фактична дата повернення пізніша за планову дату повернення, рядок "
+"штрафу (1,5 × денна ставка за кожен день прострочення) буде додано автоматично."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__inventory_number
+msgid "Inventory Number"
+msgstr "Інвентарний номер"
+
+#. module: tool_rental
+#: model:ir.model.constraint,message:tool_rental.constraint_tool_rental_item_inventory_number_uniq
+msgid "Inventory number must be unique!"
+msgstr "Інвентарний номер має бути унікальним!"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_is_follower
+msgid "Is Follower"
+msgstr "Є підписником"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_form
+msgid "Issue"
+msgstr "Видати"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__issue_date
+msgid "Issue Date"
+msgstr "Дата видачі"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__write_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__write_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__write_uid
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__write_uid
+msgid "Last Updated by"
+msgstr "Востаннє оновив"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__write_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__write_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__write_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__write_date
+msgid "Last Updated on"
+msgstr "Дата останнього оновлення"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_late_return_wizard_form
+msgid "Late Return"
+msgstr "Повернення із запізненням"
+
+#. module: tool_rental
+#: model:ir.model,name:tool_rental.model_tool_rental_late_return_wizard
+msgid "Late Return Wizard"
+msgstr "Майстер повернення із запізненням"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_has_error
+msgid "Message Delivery error"
+msgstr "Помилка доставки повідомлення"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_ids
+msgid "Messages"
+msgstr "Повідомлення"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Кінцевий термін моєї активності"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_search
+msgid "My Orders"
+msgstr "Мої договори"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__name
+msgid "Name"
+msgstr "Назва"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "New"
+msgstr "Новий"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Термін наступної активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_summary
+msgid "Next Activity Summary"
+msgstr "Опис наступної активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_type_id
+msgid "Next Activity Type"
+msgstr "Тип наступної активності"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Кількість дій"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_has_error_counter
+msgid "Number of errors"
+msgstr "Кількість помилок"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Кількість повідомлень, що потребують дії"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Кількість повідомлень із помилкою доставки"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Only Tool Rental Managers can cancel orders."
+msgstr "Лише менеджери прокату інструментів можуть скасовувати договори."
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Only draft or rented orders can be cancelled."
+msgstr "Скасувати можна лише договори у статусі чернетки або видані в оренду."
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Only draft orders can be issued."
+msgstr "Видати можна лише договори у статусі чернетки."
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+#: code:addons/tool_rental/wizard/tool_rental_late_return_wizard.py:0
+msgid "Only rented or paid orders can be returned."
+msgstr "Повернути можна лише видані або оплачені договори."
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Order %s for customer %s is overdue (planned return: %s)."
+msgstr "Договір %s для клієнта %s прострочено (планове повернення: %s)."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__line_ids
+msgid "Order Lines"
+msgstr "Рядки договору"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__name
+msgid "Order Reference"
+msgstr "Номер договору"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__is_overdue
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_kanban
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_search
+msgid "Overdue"
+msgstr "Прострочено"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__overdue_days
+msgid "Overdue Days"
+msgstr "Днів прострочення"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Overdue rental order %s"
+msgstr "Прострочений договір оренди %s"
+
+#. module: tool_rental
+#: model:ir.model.fields.selection,name:tool_rental.selection__tool_rental_order__state__paid
+msgid "Paid"
+msgstr "Оплачено"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__payment_reference
+msgid "Payment Reference"
+msgstr "Ідентифікатор транзакції"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/controllers/payment_webhook.py:0
+msgid ""
+"Payment confirmed via webhook. Transaction ID: %(tx)s, Amount: %(amount).2f "
+"%(currency)s."
+msgstr ""
+"Оплату підтверджено через вебхук. ID транзакції: %(tx)s, сума: %(amount).2f "
+"%(currency)s."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__is_penalty
+msgid "Penalty Line"
+msgstr "Рядок штрафу"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__planned_return_date
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__planned_return_date
+msgid "Planned Return Date"
+msgstr "Планова дата повернення"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "Planned return date cannot be earlier than the issue date."
+msgstr "Планова дата повернення не може бути ранішою за дату видачі."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_res_partner__rental_order_count
+#: model:ir.model.fields,field_description:tool_rental.field_res_users__rental_order_count
+msgid "Rental Count"
+msgstr "Кількість оренд"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__order_line_ids
+msgid "Rental Lines"
+msgstr "Рядки оренди"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_late_return_wizard__order_id
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__order_id
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_form
+msgid "Rental Order"
+msgstr "Договір оренди"
+
+#. module: tool_rental
+#: model:ir.actions.act_window,name:tool_rental.action_tool_rental_order
+#: model:ir.model.fields,field_description:tool_rental.field_res_partner__rental_order_ids
+#: model:ir.model.fields,field_description:tool_rental.field_res_users__rental_order_ids
+#: model:ir.ui.menu,name:tool_rental.menu_tool_rental_orders
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_list
+msgid "Rental Orders"
+msgstr "Договори оренди"
+
+#. module: tool_rental
+#: model:ir.model,name:tool_rental.model_tool_rental_item
+msgid "Rental Tool"
+msgstr "Інструмент прокату"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_partner_form_tool_rental
+msgid "Rentals"
+msgstr "Оренди"
+
+#. module: tool_rental
+#: model:ir.model.fields.selection,name:tool_rental.selection__tool_rental_order__state__rented
+msgid "Rented"
+msgstr "Видано"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__user_id
+msgid "Responsible"
+msgstr "Відповідальний"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__activity_user_id
+msgid "Responsible User"
+msgstr "Відповідальний користувач"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_form
+msgid "Return"
+msgstr "Повернути"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_kanban
+msgid "Return:"
+msgstr "Повернення:"
+
+#. module: tool_rental
+#: model:ir.model.fields.selection,name:tool_rental.selection__tool_rental_order__state__returned
+msgid "Returned"
+msgstr "Повернуто"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Помилка доставки SMS"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_search
+msgid "Search Rental Orders"
+msgstr "Пошук договорів оренди"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_search
+msgid "Search Tools"
+msgstr "Пошук інструментів"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__state
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_search
+msgid "Status"
+msgstr "Статус"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Статус на основі активностей\n"
+"Прострочено: термін виконання вже минув\n"
+"Сьогодні: дата активності сьогодні\n"
+"Заплановано: майбутні активності."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__subtotal
+msgid "Subtotal"
+msgstr "Сума"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "The following tool(s) are already rented in another active order: %s"
+msgstr "Наступні інструменти вже видані в іншому активному договорі: %s"
+
+#. module: tool_rental
+#. odoo-python
+#: code:addons/tool_rental/models/tool_rental_order.py:0
+msgid "The same tool cannot appear multiple times in one active order."
+msgstr "Один і той самий інструмент не може повторюватися в одному активному договорі."
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__tool_id
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_form
+msgid "Tool"
+msgstr "Інструмент"
+
+#. module: tool_rental
+#: model:ir.ui.menu,name:tool_rental.menu_tool_rental_root
+msgid "Tool Rental"
+msgstr "Прокат інструменту"
+
+#. module: tool_rental
+#: model:ir.model,name:tool_rental.model_tool_rental_order
+msgid "Tool Rental Order"
+msgstr "Договір оренди інструменту"
+
+#. module: tool_rental
+#: model:ir.model,name:tool_rental.model_tool_rental_order_line
+msgid "Tool Rental Order Line"
+msgstr "Рядок договору оренди інструменту"
+
+#. module: tool_rental
+#: model:ir.actions.server,name:tool_rental.ir_cron_check_overdue_rental_orders_ir_actions_server
+msgid "Tool Rental: Check Overdue Orders"
+msgstr "Прокат інструменту: перевірка прострочених договорів"
+
+#. module: tool_rental
+#: model:res.groups,name:tool_rental.group_tool_rental_manager
+msgid "Tool Rental: Manager"
+msgstr "Прокат інструменту: Менеджер"
+
+#. module: tool_rental
+#: model:res.groups,name:tool_rental.group_tool_rental_user
+msgid "Tool Rental: User"
+msgstr "Прокат інструменту: Користувач"
+
+#. module: tool_rental
+#: model:ir.actions.act_window,name:tool_rental.action_tool_rental_item
+#: model:ir.ui.menu,name:tool_rental.menu_tool_rental_items
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_list
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_form
+msgid "Tools"
+msgstr "Інструменти"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_order_list
+msgid "Total"
+msgstr "Разом"
+
+#. module: tool_rental
+#: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order__amount_total
+msgid "Total Amount"
+msgstr "Загальна сума"
+
+#. module: tool_rental
+#: model:ir.model.fields,help:tool_rental.field_tool_rental_order__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Тип виключної активності у записі."
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_form
+msgid "e.g. Bosch Hammer Drill"
+msgstr "напр. Перфоратор Bosch"
