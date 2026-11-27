@@ -50,6 +50,12 @@ class ToolRentalOrder(models.Model):
         copy=False,
         tracking=True,
     )
+    payment_reference = fields.Char(
+        string="Payment Reference",
+        readonly=True,
+        copy=False,
+        tracking=True,
+    )
     line_ids = fields.One2many(
         comodel_name="tool.rental.order.line",
         inverse_name="order_id",
