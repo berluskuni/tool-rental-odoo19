@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tool_rental_late_return_wizard_form" model="ir.ui.view">
+        <field name="name">tool.rental.late.return.wizard.form</field>
+        <field name="model">tool.rental.late.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Late Return">
+                <group>
+                    <field name="order_id"/>
+                    <field name="planned_return_date"/>
+                    <field name="actual_return_date"/>
+                    <field name="overdue_days"/>
+                </group>
+                <p class="text-muted">
+                    If the actual return date is later than the planned return date, a penalty line (1.5x daily rate per overdue day) will be added automatically.
+                </p>
+                <footer>
+                    <button name="action_confirm_return"
+                            string="Confirm Return"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
