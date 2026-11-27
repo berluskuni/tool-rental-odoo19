@@ -1,0 +1,165 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+
+class ToolRentalOrder(models.Model):
+    _name = "tool.rental.order"
+    _description = "Tool Rental Order"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "id desc"
+
+    name = fields.Char(
+        string="Order Reference",
+        required=True,
+        copy=False,
+        readonly=True,
+        default=lambda self: _("New"),
+    )
+    partner_id = fields.Many2one(
+        comodel_name="res.partner",
+        string="Customer",
+        required=True,
+        tracking=True,
+    )
+    user_id = fields.Many2one(
+        comodel_name="res.users",
+        string="Responsible",
+        default=lambda self: self.env.user,
+        required=True,
+        tracking=True,
+    )
+    issue_date = fields.Date(
+        string="Issue Date",
+        default=fields.Date.context_today,
+        required=True,
+        tracking=True,
+    )
+    planned_return_date = fields.Date(
+        string="Planned Return Date",
+        required=True,
+        tracking=True,
+    )
+    actual_return_date = fields.Date(
+        string="Actual Return Date",
+        readonly=True,
+        tracking=True,
+    )
+    line_ids = fields.One2many(
+        comodel_name="tool.rental.order.line",
+        inverse_name="order_id",
+        string="Order Lines",
+    )
+    amount_total = fields.Float(
+        string="Total Amount",
+        compute="_compute_amount_total",
+        store=True,
+        digits=(16, 2),
+        tracking=True,
+    )
+    state = fields.Selection(
+        selection=[
+            ("draft", "Draft"),
+            ("rented", "Rented"),
+            ("paid", "Paid"),
+            ("returned", "Returned"),
+            ("cancelled", "Cancelled"),
+        ],
+        string="Status",
+        default="draft",
+        required=True,
+        tracking=True,
+    )
+
+    @api.depends("line_ids.subtotal")
+    def _compute_amount_total(self):
+        for order in self:
+            order.amount_total = sum(order.line_ids.mapped("subtotal"))
+
+    @api.constrains("issue_date", "planned_return_date")
+    def _check_dates(self):
+        for order in self:
+            if (
+                order.issue_date
+                and order.planned_return_date
+                and order.planned_return_date < order.issue_date
+            ):
+                raise ValidationError(
+                    _("Planned return date cannot be earlier than the issue date.")
+                )
+
+    @api.constrains("state", "line_ids")
+    def _check_tools_availability(self):
+        for order in self:
+            if order.state not in ("rented", "paid"):
+                continue
+            tool_ids = order.line_ids.mapped("tool_id").ids
+            if not tool_ids:
+                continue
+            if len(tool_ids) != len(set(tool_ids)):
+                raise ValidationError(
+                    _("The same tool cannot appear multiple times in one active order.")
+                )
+            conflicting_lines = self.env["tool.rental.order.line"].search([
+                ("order_id", "!=", order.id),
+                ("order_id.state", "in", ("rented", "paid")),
+                ("tool_id", "in", tool_ids),
+            ])
+            if conflicting_lines:
+                tools_str = ", ".join(conflicting_lines.mapped("tool_id.display_name"))
+                raise ValidationError(
+                    _("The following tool(s) are already rented in another active order: %s")
+                    % tools_str
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("name", _("New")) == _("New"):
+                vals["name"] = (
+                    self.env["ir.sequence"].next_by_code("tool.rental.order")
+                    or _("New")
+                )
+        return super().create(vals_list)
+
+
+class ToolRentalOrderLine(models.Model):
+    _name = "tool.rental.order.line"
+    _description = "Tool Rental Order Line"
+
+    order_id = fields.Many2one(
+        comodel_name="tool.rental.order",
+        string="Rental Order",
+        required=True,
+        ondelete="cascade",
+    )
+    tool_id = fields.Many2one(
+        comodel_name="tool.rental.item",
+        string="Tool",
+        required=True,
+    )
+    daily_rate = fields.Float(
+        related="tool_id.daily_rate",
+        string="Daily Rate",
+        readonly=True,
+    )
+    days = fields.Integer(
+        string="Days",
+        required=True,
+        default=1,
+    )
+    is_penalty = fields.Boolean(
+        string="Penalty Line",
+        default=False,
+    )
+    subtotal = fields.Float(
+        string="Subtotal",
+        compute="_compute_subtotal",
+        store=True,
+        digits=(16, 2),
+    )
+
+    @api.depends("tool_id.daily_rate", "days", "is_penalty")
+    def _compute_subtotal(self):
+        for line in self:
+            multiplier = 1.5 if line.is_penalty else 1.0
+            line.subtotal = (line.tool_id.daily_rate or 0.0) * line.days * multiplier

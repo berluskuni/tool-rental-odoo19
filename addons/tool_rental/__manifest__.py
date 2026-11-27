@@ -10,7 +10,9 @@
         "contacts",
         "mail",
     ],
-    "data": [],
+    "data": [
+        "data/ir_sequence_data.xml",
+        ],
     "installable": True,
     "application": True,
 }
