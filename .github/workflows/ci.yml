@@ -1,0 +1,53 @@
+name: Odoo 19 Tool Rental CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Odoo 19 unit tests
+        run: |
+          docker run --rm \
+            --network host \
+            -v "${{ github.workspace }}/addons:/mnt/extra-addons" \
+            -e HOST=127.0.0.1 \
+            -e PORT=5432 \
+            -e USER=odoo \
+            -e PASSWORD=odoo_password \
+            odoo:19.0 \
+            odoo \
+              --db_host=127.0.0.1 \
+              --db_port=5432 \
+              --db_user=odoo \
+              --db_password=odoo_password \
+              --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+              -d odoo_tool_rental_ci \
+              -i tool_rental \
+              --test-enable \
+              --test-tags=tool_rental \
+              --stop-after-init \
+              --no-http
