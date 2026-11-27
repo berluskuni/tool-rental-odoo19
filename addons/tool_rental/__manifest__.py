@@ -13,6 +13,11 @@
     "data": [
         "data/ir_sequence_data.xml",
         "data/ir_cron_data.xml",
+        "views/tool_rental_item_views.xml",
+        "views/tool_rental_order_views.xml",
+        "views/tool_rental_late_return_wizard_views.xml",
+        "views/res_partner_views.xml",
+        "views/tool_rental_menus.xml",
         ],
     "installable": True,
     "application": True,

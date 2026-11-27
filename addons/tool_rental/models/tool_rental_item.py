@@ -21,6 +21,7 @@ class ToolRentalItem(models.Model):
     is_available = fields.Boolean(
         string="Available",
         compute="_compute_is_available",
+        store=True,
     )
     order_line_ids = fields.One2many(
         comodel_name="tool.rental.order.line",
