@@ -3,6 +3,7 @@
     <menuitem id="menu_tool_rental_root"
               name="Tool Rental"
               web_icon="base,static/description/icon.png"
+              groups="group_tool_rental_user"
               sequence="45"/>
 
     <menuitem id="menu_tool_rental_orders"
