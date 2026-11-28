@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_tool_rental_order" model="ir.actions.report">
+        <field name="name">Rental Agreement / Act</field>
+        <field name="model">tool.rental.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tool_rental.report_tool_rental_order</field>
+        <field name="report_file">tool_rental.report_tool_rental_order</field>
+        <field name="print_report_name">'Rental_%s' % (object.name or 'Draft').replace('/', '_')</field>
+        <field name="binding_model_id" ref="model_tool_rental_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_tool_rental_order_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>
+                    <span>Tool Rental Order:</span>
+                    <span t-field="o.name"/>
+                </h2>
+
+                <div class="row mt32 mb32">
+                    <div class="col-6">
+                        <strong>Customer:</strong>
+                        <div t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True}'/>
+                    </div>
+                    <div class="col-6">
+                        <p><strong>Responsible:</strong> <span t-field="o.user_id"/></p>
+                        <p><strong>Issue Date:</strong> <span t-field="o.issue_date"/></p>
+                        <p><strong>Planned Return Date:</strong> <span t-field="o.planned_return_date"/></p>
+                        <p t-if="o.actual_return_date"><strong>Actual Return Date:</strong> <span t-field="o.actual_return_date"/></p>
+                        <p><strong>Status:</strong> <span t-field="o.state"/></p>
+                        <p t-if="o.payment_reference"><strong>Payment Reference:</strong> <span t-field="o.payment_reference"/></p>
+                    </div>
+                </div>
+
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th class="text-end">Daily Rate</th>
+                            <th class="text-end">Days</th>
+                            <th class="text-center">Penalty Line</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.line_ids" t-as="line">
+                            <tr>
+                                <td><span t-field="line.tool_id"/></td>
+                                <td class="text-end"><span t-field="line.daily_rate"/></td>
+                                <td class="text-end"><span t-field="line.days"/></td>
+                                <td class="text-center">
+                                    <span t-if="line.is_penalty">Yes</span>
+                                    <span t-else="">No</span>
+                                </td>
+                                <td class="text-end"><span t-field="line.subtotal"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div class="row justify-content-end">
+                    <div class="col-4">
+                        <table class="table table-sm">
+                            <tr class="border-black">
+                                <td><strong>Total Amount</strong></td>
+                                <td class="text-end"><strong t-field="o.amount_total"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt64">
+                    <div class="col-6">
+                        <p>Issued by: ______________________</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <p>Received by: ______________________</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_tool_rental_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="tool_rental.report_tool_rental_order_document" t-lang="env.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

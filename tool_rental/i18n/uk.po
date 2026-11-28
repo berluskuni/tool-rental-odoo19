@@ -115,11 +115,13 @@ msgstr "Клієнт"
 #. module: tool_rental
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_item__daily_rate
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__daily_rate
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
 msgid "Daily Rate"
 msgstr "Ставка за день"
 
 #. module: tool_rental
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__days
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
 msgid "Days"
 msgstr "Кількість днів"
 
@@ -396,6 +398,7 @@ msgstr ""
 
 #. module: tool_rental
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__is_penalty
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
 msgid "Penalty Line"
 msgstr "Рядок штрафу"
 
@@ -514,6 +517,7 @@ msgstr ""
 
 #. module: tool_rental
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__subtotal
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
 msgid "Subtotal"
 msgstr "Сума"
 
@@ -532,6 +536,7 @@ msgstr "Один і той самий інструмент не може пов�
 #. module: tool_rental
 #: model:ir.model.fields,field_description:tool_rental.field_tool_rental_order_line__tool_id
 #: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_form
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
 msgid "Tool"
 msgstr "Інструмент"
 
@@ -592,3 +597,73 @@ msgstr "Тип виключної активності у записі."
 #: model_terms:ir.ui.view,arch_db:tool_rental.view_tool_rental_item_form
 msgid "e.g. Bosch Hammer Drill"
 msgstr "напр. Перфоратор Bosch"
+
+#. module: tool_rental
+#: model:ir.actions.report,name:tool_rental.action_report_tool_rental_order
+msgid "Rental Agreement / Act"
+msgstr "Договір / Акт прокату"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<span>Tool Rental Order:</span>"
+msgstr "<span>Договір оренди інструменту:</span>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Customer:</strong>"
+msgstr "<strong>Клієнт:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Responsible:</strong>"
+msgstr "<strong>Відповідальний:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Issue Date:</strong>"
+msgstr "<strong>Дата видачі:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Planned Return Date:</strong>"
+msgstr "<strong>Планова дата повернення:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Actual Return Date:</strong>"
+msgstr "<strong>Фактична дата повернення:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Status:</strong>"
+msgstr "<strong>Статус:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Payment Reference:</strong>"
+msgstr "<strong>Номер платежу:</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "<strong>Total Amount</strong>"
+msgstr "<strong>Загальна сума</strong>"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "Yes"
+msgstr "Так"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "No"
+msgstr "Ні"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "Issued by: ______________________"
+msgstr "Видав: ______________________"
+
+#. module: tool_rental
+#: model_terms:ir.ui.view,arch_db:tool_rental.report_tool_rental_order_document
+msgid "Received by: ______________________"
+msgstr "Отримав: ______________________"
