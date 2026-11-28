@@ -21,6 +21,7 @@
         "views/tool_rental_late_return_wizard_views.xml",
         "views/res_partner_views.xml",
         "views/tool_rental_menus.xml",
+        "report/tool_rental_order_report.xml"
         ],
     "installable": True,
     "application": True,
