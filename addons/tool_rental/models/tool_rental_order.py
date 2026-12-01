@@ -228,9 +228,10 @@ class ToolRentalOrderLine(models.Model):
         required=True,
     )
     daily_rate = fields.Float(
-        related="tool_id.daily_rate",
         string="Daily Rate",
-        readonly=True,
+        required=True,
+        digits=(16, 2),
+        default=0.0,
     )
     days = fields.Integer(
         string="Days",
@@ -247,12 +248,19 @@ class ToolRentalOrderLine(models.Model):
         store=True,
         digits=(16, 2),
     )
+    
+    @api.onchange("tool_id")
+    def _onchange_tool_id(self):
+        for line in self:
+            if line.tool_id:
+                line.daily_rate = line.tool_id.daily_rate
 
-    @api.depends("tool_id.daily_rate", "days", "is_penalty")
+    @api.depends("daily_rate", "days", "is_penalty")
     def _compute_subtotal(self):
         for line in self:
             multiplier = 1.5 if line.is_penalty else 1.0
-            line.subtotal = (line.tool_id.daily_rate or 0.0) * line.days * multiplier
+            line.subtotal = (line.daily_rate or 0.0) * line.days * multiplier
+    
     @api.constrains("days")
     def _check_days(self):
         for line in self:
@@ -266,6 +274,10 @@ class ToolRentalOrderLine(models.Model):
             orders = self.env["tool.rental.order"].browse(list(order_ids))
             if any(order.state != "draft" for order in orders):
                 raise UserError(_("Order lines can only be added when the order is in Draft state."))
+        for vals in vals_list:
+            if "daily_rate" not in vals and vals.get("tool_id"):
+                tool = self.env["tool.rental.item"].browse(vals["tool_id"])
+                vals["daily_rate"] = tool.daily_rate
         return super().create(vals_list)
 
     def write(self, vals):
