@@ -65,13 +65,15 @@ class TestPaymentWebhook(HttpCase):
 
     def test_02_amount_mismatch_and_success_idempotency(self):
         self.order.action_issue()
+        
+        order_currency = self.order.currency_id.name
 
         # Wrong amount -> 422
         res_422 = self._post_webhook(
             {
                 "order_ref": self.order.name,
                 "amount": 499.0,
-                "currency": "UAH",
+                "currency": order_currency,
                 "status": "success",
                 "transaction_id": "tx_422",
             },
@@ -83,7 +85,7 @@ class TestPaymentWebhook(HttpCase):
         valid_payload = {
             "order_ref": self.order.name,
             "amount": 500.0,
-            "currency": "UAH",
+            "currency": order_currency,
             "status": "success",
             "transaction_id": "tx_8f3a21",
         }
@@ -120,3 +122,73 @@ class TestPaymentWebhook(HttpCase):
             secret=self.secret,
         )
         self.assertEqual(res_400.status_code, 400)
+        
+    def test_04_replay_tx_and_invalid_currency_or_amount(self):
+        # Negative / zero / boolean amount -> 400
+        for bad_amount in (0, -100.0, True):
+            res_bad = self._post_webhook(
+                {
+                    "order_ref": self.order.name,
+                    "amount": bad_amount,
+                    "currency": self.order.currency_id.name,
+                    "status": "success",
+                    "transaction_id": "tx_bad_amt",
+                },
+                secret=self.secret,
+            )
+            self.assertEqual(res_bad.status_code, 400)
+
+        # Pay first order with tx_8f3a21 inside this test's transaction
+        self.order.action_issue()
+        res_first_paid = self._post_webhook(
+            {
+                "order_ref": self.order.name,
+                "amount": 500.0,
+                "currency": self.order.currency_id.name,
+                "status": "success",
+                "transaction_id": "tx_8f3a21",
+            },
+            secret=self.secret,
+        )
+        self.assertEqual(res_first_paid.status_code, 200)
+
+        # Create second rented order and test wrong currency & replay transaction_id
+        tool_2 = self.env["tool.rental.item"].create({
+            "name": "Webhook Grinder",
+            "inventory_number": "INV-WH-002",
+            "daily_rate": 300.0,
+        })
+        today = fields.Date.context_today(self.env["tool.rental.order"])
+        order_2 = self.env["tool.rental.order"].create({
+            "partner_id": self.partner.id,
+            "issue_date": today,
+            "planned_return_date": today + timedelta(days=1),
+            "line_ids": [(0, 0, {"tool_id": tool_2.id, "days": 1})],
+        })
+        order_2.action_issue()
+
+        # Wrong currency -> 422
+        res_curr = self._post_webhook(
+            {
+                "order_ref": order_2.name,
+                "amount": 300.0,
+                "currency": "EUR",
+                "status": "success",
+                "transaction_id": "tx_wrong_curr",
+            },
+            secret=self.secret,
+        )
+        self.assertEqual(res_curr.status_code, 422)
+
+        # Replay transaction_id already used on first order -> 409
+        res_replay = self._post_webhook(
+            {
+                "order_ref": order_2.name,
+                "amount": 300.0,
+                "currency": order_2.currency_id.name,
+                "status": "success",
+                "transaction_id": "tx_8f3a21",
+            },
+            secret=self.secret,
+        )
+        self.assertEqual(res_replay.status_code, 409)

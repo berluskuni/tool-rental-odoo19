@@ -7,6 +7,10 @@ class ToolRentalOrder(models.Model):
     _description = "Tool Rental Order"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "id desc"
+    _payment_reference_unique = models.Constraint(
+        "UNIQUE(payment_reference)",
+        "Payment transaction reference must be unique across rental orders.",
+    )
 
     name = fields.Char(
         string="Order Reference",
@@ -67,6 +71,12 @@ class ToolRentalOrder(models.Model):
         store=True,
         digits=(16, 2),
         tracking=True,
+    )
+    currency_id = fields.Many2one(
+        comodel_name="res.currency",
+        string="Currency",
+        required=True,
+        default=lambda self: self.env.company.currency_id,
     )
     state = fields.Selection(
         selection=[
