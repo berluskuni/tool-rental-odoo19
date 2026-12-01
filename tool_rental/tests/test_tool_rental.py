@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, date
 
 from odoo import fields
 from odoo.exceptions import AccessError, ValidationError, UserError
@@ -201,3 +201,35 @@ class TestToolRental(TransactionCase):
         self.assertEqual(order.state, "returned")
         self.assertFalse(order.is_overdue)
         self.assertFalse(order.activity_ids)
+        
+    def test_06_daily_rate_snapshot_immutable(self):
+        """Changing catalog daily_rate must not alter historical order lines or totals."""
+        order = self.env["tool.rental.order"].create({
+            "partner_id": self.partner.id,
+            "issue_date": date.today(),
+            "planned_return_date": date.today() + timedelta(days=3),
+            "line_ids": [(0, 0, {"tool_id": self.tool_drill.id, "days": 3})],
+        })
+        self.assertEqual(order.line_ids.daily_rate, 200.0)
+        self.assertEqual(order.amount_total, 600.0)
+
+        order.action_issue()
+        order.action_return()
+        self.assertEqual(order.state, "returned")
+
+        # Update catalog price on the tool
+        self.tool_drill.daily_rate = 350.0
+
+        # Existing order line and total must stay frozen at 100.0 / 300.0
+        self.assertEqual(order.line_ids.daily_rate, 200.0)
+        self.assertEqual(order.amount_total, 600.0)
+
+        # New order picks up the updated catalog rate
+        new_order = self.env["tool.rental.order"].create({
+            "partner_id": self.partner.id,
+            "issue_date": date.today(),
+            "planned_return_date": date.today() + timedelta(days=2),
+            "line_ids": [(0, 0, {"tool_id": self.tool_drill.id, "days": 2})],
+        })
+        self.assertEqual(new_order.line_ids.daily_rate, 350.0)
+        self.assertEqual(new_order.amount_total, 700.0)

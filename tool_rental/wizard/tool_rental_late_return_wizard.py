@@ -61,6 +61,7 @@ class ToolRentalLateReturnWizard(models.TransientModel):
                         "tool_id": line.tool_id.id,
                         "days": self.overdue_days,
                         "is_penalty": True,
+                        "daily_rate": line.daily_rate,
                     },
                 )
                 for line in regular_lines
