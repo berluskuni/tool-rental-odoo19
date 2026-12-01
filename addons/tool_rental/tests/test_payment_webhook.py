@@ -103,6 +103,21 @@ class TestPaymentWebhook(HttpCase):
         res_dup = self._post_webhook(valid_payload, secret=self.secret)
         self.assertEqual(res_dup.status_code, 200)
         self.assertTrue(res_dup.json()["idempotent"])
+        
+        # 4. Return the order (state -> 'returned') and replay the same webhook
+        # Must still return 200 OK (idempotent: True) instead of 409 Conflict
+        self.order.write({
+            "actual_return_date": self.order.planned_return_date,
+            "state": "returned",
+        })
+
+        res_after_return = self._post_webhook(valid_payload, secret=self.secret)
+        self.assertEqual(res_after_return.status_code, 200)
+        body_after_return = res_after_return.json()
+        self.assertEqual(body_after_return.get("status"), "ok")
+        self.assertTrue(body_after_return.get("idempotent"))
+        self.assertEqual(body_after_return.get("state"), "returned")
+        self.assertEqual(self.order.payment_reference, "tx_8f3a21")
 
     def test_03_not_found_and_bad_request(self):
         res_404 = self._post_webhook(

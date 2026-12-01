@@ -162,10 +162,11 @@ class ToolRentalPaymentWebhookController(http.Controller):
 
         # Acquire row-level lock to serialize concurrent webhook deliveries for the same order
         try:
-            request.env.cr.execute(
-                "SELECT id FROM tool_rental_order WHERE id = %s FOR UPDATE NOWAIT",
-                (order.id,),
-            )
+            with request.env.cr.savepoint():
+                request.env.cr.execute(
+                    "SELECT id FROM tool_rental_order WHERE id = %s FOR UPDATE NOWAIT",
+                    (order.id,),
+                )
         except OperationalError:
             self._log_request(transaction_id, "409_concurrent_update")
             return self._json_response(
@@ -179,7 +180,7 @@ class ToolRentalPaymentWebhookController(http.Controller):
         order.invalidate_recordset(["state", "payment_reference", "amount_total"])
 
         # Idempotency check after acquiring lock: duplicate delivery with same transaction_id -> 200
-        if order.state == "paid" and order.payment_reference == transaction_id:
+        if order.payment_reference == transaction_id and order.state in ("paid", "returned"):
             self._log_request(transaction_id, "200_idempotent")
             return self._json_response(
                 {
