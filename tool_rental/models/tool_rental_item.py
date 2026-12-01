@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ToolRentalItem(models.Model):
@@ -43,3 +44,9 @@ class ToolRentalItem(models.Model):
         busy_tool_ids = set(active_lines.mapped("tool_id").ids)
         for item in self:
             item.is_available = item.id not in busy_tool_ids
+            
+    @api.constrains("daily_rate")
+    def _check_daily_rate(self):
+        for item in self:
+            if item.daily_rate < 0:
+                raise ValidationError(_("Daily rate cannot be negative."))

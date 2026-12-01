@@ -66,11 +66,12 @@ class ToolRentalLateReturnWizard(models.TransientModel):
                 for line in regular_lines
             ]
             if penalty_vals:
-                order.write({"line_ids": penalty_vals})
+                order.with_context(allow_penalty_line=True).write({"line_ids": penalty_vals})
 
         order.write({
             "actual_return_date": self.actual_return_date,
             "state": "returned",
             "is_overdue": False,
         })
+        order.activity_feedback(["mail.mail_activity_data_todo"])
         return {"type": "ir.actions.act_window_close"}
