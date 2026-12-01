@@ -24,15 +24,21 @@ services:
       HOST: db
       USER: ${POSTGRES_USER}
       PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ODOO_ADMIN_PASSWD: ${ODOO_ADMIN_PASSWD}
+      ODOO_WEBHOOK_SECRET: ${ODOO_WEBHOOK_SECRET}
     volumes:
       - odoo_data:/var/lib/odoo
       - ./addons:/mnt/extra-addons
-      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./config/odoo.conf.template:/etc/odoo/odoo.conf.template:ro
     command: >
-      odoo -c /etc/odoo/odoo.conf
+      bash -c "python3 -c 'import os; open(\"/tmp/odoo.conf\", \"w\").write(os.path.expandvars(open(\"/etc/odoo/odoo.conf.template\").read()))' &&
+      exec odoo -c /tmp/odoo.conf
       -d ${POSTGRES_DB}
+      --db-filter=^${POSTGRES_DB}$
       -i tool_rental
-      --without-demo=True
+      --without-demo=True"
 
   nginx:
     image: nginx:alpine

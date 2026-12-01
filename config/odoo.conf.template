@@ -5,14 +5,12 @@ data_dir = /var/lib/odoo
 ; Database connection
 db_host = db
 db_port = 5432
-db_user = odoo
-db_password = odoo_secret_pass
-db_name = odoo_tool_rental
-dbfilter = ^odoo_tool_rental$
+db_user = ${POSTGRES_USER}
+db_password = ${POSTGRES_PASSWORD}
 list_db = False
 
 ; Master password
-admin_passwd = admin_master_secret
+admin_passwd = ${ODOO_ADMIN_PASSWD}
 
 ; Proxy & Multiprocessing
 proxy_mode = True
