@@ -174,6 +174,7 @@ class ToolRentalOrder(models.Model):
             "state": "returned",
             "is_overdue": False,
         })
+        self.activity_feedback(["mail.mail_activity_data_todo"])
         return True
 
     def action_cancel(self):
@@ -208,6 +209,7 @@ class ToolRentalOrder(models.Model):
                     user_id=order.user_id.id,
                     date_deadline=today,
                 )
+                
 
 
 class ToolRentalOrderLine(models.Model):
@@ -251,3 +253,27 @@ class ToolRentalOrderLine(models.Model):
         for line in self:
             multiplier = 1.5 if line.is_penalty else 1.0
             line.subtotal = (line.tool_id.daily_rate or 0.0) * line.days * multiplier
+    @api.constrains("days")
+    def _check_days(self):
+        for line in self:
+            if line.days <= 0:
+                raise ValidationError(_("Rental days must be greater than zero."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.context.get("allow_penalty_line"):
+            order_ids = {vals.get("order_id") for vals in vals_list if vals.get("order_id")}
+            orders = self.env["tool.rental.order"].browse(list(order_ids))
+            if any(order.state != "draft" for order in orders):
+                raise UserError(_("Order lines can only be added when the order is in Draft state."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if any(line.order_id.state != "draft" for line in self):
+            raise UserError(_("Order lines cannot be modified after the order is issued."))
+        return super().write(vals)
+
+    def unlink(self):
+        if any(line.order_id.state != "draft" for line in self):
+            raise UserError(_("Order lines cannot be deleted after the order is issued."))
+        return super().unlink()
