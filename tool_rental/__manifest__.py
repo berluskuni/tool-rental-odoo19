@@ -15,7 +15,6 @@
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
         "data/ir_cron_data.xml",
-        "data/ir_config_parameter_data.xml",
         "views/tool_rental_item_views.xml",
         "views/tool_rental_order_views.xml",
         "views/tool_rental_late_return_wizard_views.xml",

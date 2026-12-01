@@ -2,6 +2,8 @@ from datetime import timedelta
 import hashlib
 import hmac
 import json
+import os
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
@@ -13,6 +15,9 @@ class TestPaymentWebhook(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.secret = "test-webhook-secret-xyz"
+        env_patcher = patch.dict(os.environ, {"ODOO_WEBHOOK_SECRET": cls.secret})
+        env_patcher.start()
+        cls.addClassCleanup(env_patcher.stop)
         cls.env["ir.config_parameter"].sudo().set_param(
             "tool_rental.webhook_secret", cls.secret
         )

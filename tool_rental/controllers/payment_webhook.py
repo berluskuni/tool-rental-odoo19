@@ -22,6 +22,9 @@ class ToolRentalPaymentWebhookController(http.Controller):
         )
 
     def _get_expected_secret(self):
+        env_secret = os.environ.get("ODOO_WEBHOOK_SECRET", "").strip()
+        if env_secret:
+            return env_secret
         # sudo() is required because the webhook endpoint is called by an external
         # payment gateway with auth="public" (public user has no read ACL on ir.config_parameter).
         param_secret = (
