@@ -73,29 +73,46 @@ docker compose restart odoo
 
 ```bash
 SECRET="change-me-webhook-secret"
-BODY='{"order_ref": "RENT/2026/0001", "amount": 500.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_001"}'
-SIGNATURE=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+URL="http://localhost:8080/tool_rental/webhook/payment"
 
-curl -i -X POST http://localhost:8080/tool_rental/webhook/payment \
+# 1. Valid payment -> 200 OK ("idempotent": false, "state": "paid")
+BODY_001='{"order_ref": "RENT/2026/0001", "amount": 500.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_001"}'
+SIG_001=$(printf '%s' "$BODY_001" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+
+curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -H "X-Signature: $SIGNATURE" \
-  -d "$BODY"
-```
+  -H "X-Signature: $SIG_001" \
+  --data-raw "$BODY_001"
 
-### Ожидаемые ответы
+# 2. Duplicate webhook with the same transaction_id -> 200 OK ("idempotent": true, "state": "paid")
+curl -i -s -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Signature: $SIG_001" \
+  --data-raw "$BODY_001"
 
-- **Успешная обработка (`200 OK`):**
-  ```json
-  {"status": "ok", "idempotent": false, "order_ref": "RENT/2026/0001", "state": "paid"}
-  ```
-- **Повторный запрос с тем же `transaction_id` (`200 OK`):**
-  ```json
-  {"status": "ok", "idempotent": true, "order_ref": "RENT/2026/0001", "state": "paid"}
-  ```
-- **Неверная или отсутствующая подпись (`401 Unauthorized`):**
-  ```json
-  {"status": "error", "message": "Invalid or missing signature"}
-  ```
+# 3. Invalid signature -> 401 Unauthorized
+curl -i -s -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Signature: 0000000000000000000000000000000000000000000000000000000000000000" \
+  --data-raw "$BODY_001"
+
+# 4. Transaction ID already used on another order -> 409 Conflict
+BODY_CONFLICT='{"order_ref": "RENT/2026/0002", "amount": 500.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_001"}'
+SIG_CONFLICT=$(printf '%s' "$BODY_CONFLICT" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+
+curl -i -s -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Signature: $SIG_CONFLICT" \
+  --data-raw "$BODY_CONFLICT"
+
+# 5. Amount mismatch -> 422 Unprocessable Entity
+BODY_MISMATCH='{"order_ref": "RENT/2026/0002", "amount": 999.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_003"}'
+SIG_MISMATCH=$(printf '%s' "$BODY_MISMATCH" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+
+curl -i -s -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Signature: $SIG_MISMATCH" \
+  --data-raw "$BODY_MISMATCH"
 
 ---
 
@@ -119,3 +136,15 @@ make test
 ### Защита от двойной выдачи при параллельных запросах
 
 Сейчас доступность инструмента проверяется при переводе заказа в статус выдачи (`rented` / `paid`). Если два запроса на выдачу одного и того же инструмента придут одновременно, оба могут пройти проверку до фиксации изменений. Чтобы полностью закрыть этот случай, перед сменой статуса на выдачу нужно брать блокировку строки/заказа до сохранения статуса и повторно проверять доступность инструмента уже внутри заблокированного шага — тогда второй параллельный запрос получит отказ.
+
+### Флаг запуска `-i tool_rental` и инициализация демоданных (`post_init_hook`)
+
+Сейчас в команде запуска контейнера Odoo указан флаг `-i tool_rental`, чтобы при развёртывании с нуля (`docker compose down -v && docker compose up -d`) модуль автоматически устанавливался, отрабатывал `post_init_hook` и создавались демоданные (`RENT/2026/0001`, `RENT/2026/0002` и отдельные тестовые инструменты) «из коробки» без ручной настройки.
+
+**Компромисс:** наличие `-i tool_rental` в команде запуска контейнера означает, что Odoo выполняет проход инициализации модуля при каждом перезапуске контейнера, а не только при первичной установке. Для этого тестового окружения приоритетом был гарантированный автозапуск на чистой базе при минимальных правках, поэтому текущая конфигурация оставлена максимально простой.
+
+**Варианты доработки (опционально):**
+1. **Условная инициализация через кастомный `entrypoint`:** перед запуском Odoo проверять, создана ли база и установлен ли модуль `tool_rental`; передавать `-i tool_rental` только при первом запуске, а при последующих рестартах стартовать обычный `odoo` без `-i`.
+2. **Разделение первичной инициализации и основного сервиса:** вынести установку модуля в отдельный одноразовый шаг/сервис при разворачивании окружения, оставив основной контейнер Odoo без флага `-i`.
+
+Если потребуется реализовать один из этих вариантов — готов добавить отдельным коммитом, в противном случае оставляем текущую рабочую схему.
