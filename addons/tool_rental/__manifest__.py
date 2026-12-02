@@ -1,6 +1,6 @@
 {
     "name": "Tool Rental",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Operations",
     "summary": "Tool rental management: issue, return, payment webhook",
     "author": "Serhii Hanzhela",
@@ -15,7 +15,6 @@
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
         "data/ir_cron_data.xml",
-        "data/ir_config_parameter_data.xml",
         "views/tool_rental_item_views.xml",
         "views/tool_rental_order_views.xml",
         "views/tool_rental_late_return_wizard_views.xml",

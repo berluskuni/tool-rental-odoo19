@@ -7,6 +7,10 @@ class ToolRentalOrder(models.Model):
     _description = "Tool Rental Order"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "id desc"
+    _payment_reference_unique = models.Constraint(
+        "UNIQUE(payment_reference)",
+        "Payment transaction reference must be unique across rental orders.",
+    )
 
     name = fields.Char(
         string="Order Reference",
@@ -67,6 +71,12 @@ class ToolRentalOrder(models.Model):
         store=True,
         digits=(16, 2),
         tracking=True,
+    )
+    currency_id = fields.Many2one(
+        comodel_name="res.currency",
+        string="Currency",
+        required=True,
+        default=lambda self: self.env.company.currency_id,
     )
     state = fields.Selection(
         selection=[
@@ -164,6 +174,7 @@ class ToolRentalOrder(models.Model):
             "state": "returned",
             "is_overdue": False,
         })
+        self.activity_feedback(["mail.mail_activity_data_todo"])
         return True
 
     def action_cancel(self):
@@ -198,6 +209,7 @@ class ToolRentalOrder(models.Model):
                     user_id=order.user_id.id,
                     date_deadline=today,
                 )
+                
 
 
 class ToolRentalOrderLine(models.Model):
@@ -216,9 +228,10 @@ class ToolRentalOrderLine(models.Model):
         required=True,
     )
     daily_rate = fields.Float(
-        related="tool_id.daily_rate",
         string="Daily Rate",
-        readonly=True,
+        required=True,
+        digits=(16, 2),
+        default=0.0,
     )
     days = fields.Integer(
         string="Days",
@@ -235,9 +248,44 @@ class ToolRentalOrderLine(models.Model):
         store=True,
         digits=(16, 2),
     )
+    
+    @api.onchange("tool_id")
+    def _onchange_tool_id(self):
+        for line in self:
+            if line.tool_id:
+                line.daily_rate = line.tool_id.daily_rate
 
-    @api.depends("tool_id.daily_rate", "days", "is_penalty")
+    @api.depends("daily_rate", "days", "is_penalty")
     def _compute_subtotal(self):
         for line in self:
             multiplier = 1.5 if line.is_penalty else 1.0
-            line.subtotal = (line.tool_id.daily_rate or 0.0) * line.days * multiplier
+            line.subtotal = (line.daily_rate or 0.0) * line.days * multiplier
+    
+    @api.constrains("days")
+    def _check_days(self):
+        for line in self:
+            if line.days <= 0:
+                raise ValidationError(_("Rental days must be greater than zero."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.context.get("allow_penalty_line"):
+            order_ids = {vals.get("order_id") for vals in vals_list if vals.get("order_id")}
+            orders = self.env["tool.rental.order"].browse(list(order_ids))
+            if any(order.state != "draft" for order in orders):
+                raise UserError(_("Order lines can only be added when the order is in Draft state."))
+        for vals in vals_list:
+            if "daily_rate" not in vals and vals.get("tool_id"):
+                tool = self.env["tool.rental.item"].browse(vals["tool_id"])
+                vals["daily_rate"] = tool.daily_rate
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if any(line.order_id.state != "draft" for line in self):
+            raise UserError(_("Order lines cannot be modified after the order is issued."))
+        return super().write(vals)
+
+    def unlink(self):
+        if any(line.order_id.state != "draft" for line in self):
+            raise UserError(_("Order lines cannot be deleted after the order is issued."))
+        return super().unlink()

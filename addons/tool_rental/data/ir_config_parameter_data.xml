@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
-    <record id="config_param_tool_rental_webhook_secret" model="ir.config_parameter">
-        <field name="key">tool_rental.webhook_secret</field>
-        <field name="value">super-secret-webhook-token-2026</field>
-    </record>
-</odoo>

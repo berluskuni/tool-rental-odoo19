@@ -1,7 +1,7 @@
-from datetime import timedelta
+from datetime import timedelta, date
 
 from odoo import fields
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, ValidationError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -142,3 +142,94 @@ class TestToolRental(TransactionCase):
             order_a.with_user(self.user_a).action_cancel()
         with self.assertRaises(AccessError):
             order_a.with_user(self.user_a).unlink()
+    
+    def test_05_line_modification_and_validation_guards(self):
+        with self.assertRaises(ValidationError):
+            self.env["tool.rental.item"].create({
+                "name": "Negative Rate Tool",
+                "inventory_number": "INV-NEG-01",
+                "daily_rate": -10.0,
+            })
+
+        partner = self.env["res.partner"].create({"name": "Guard Test Client"})
+        tool = self.env["tool.rental.item"].create({
+            "name": "Guard Drill",
+            "inventory_number": "INV-GRD-01",
+            "daily_rate": 100.0,
+        })
+        today = fields.Date.context_today(self.env["tool.rental.order"])
+
+        with self.assertRaises(ValidationError):
+            self.env["tool.rental.order"].create({
+                "partner_id": partner.id,
+                "issue_date": today,
+                "planned_return_date": today + timedelta(days=1),
+                "line_ids": [(0, 0, {"tool_id": tool.id, "days": 0})],
+            })
+
+        order = self.env["tool.rental.order"].create({
+            "partner_id": partner.id,
+            "issue_date": today - timedelta(days=3),
+            "planned_return_date": today - timedelta(days=1),
+            "line_ids": [(0, 0, {"tool_id": tool.id, "days": 2})],
+        })
+        order.action_issue()
+
+        # Modifying, adding, or deleting lines after issue must be blocked
+        with self.assertRaises(UserError):
+            order.line_ids[0].write({"days": 5})
+
+        with self.assertRaises(UserError):
+            order.write({
+                "line_ids": [(0, 0, {"tool_id": tool.id, "days": 1})],
+            })
+
+        with self.assertRaises(UserError):
+            order.line_ids[0].unlink()
+
+        # Overdue cron creates activity, and returning the order closes it
+        self.env["tool.rental.order"]._cron_check_overdue_orders()
+        self.assertTrue(order.is_overdue)
+        self.assertTrue(order.activity_ids)
+
+        action = order.action_return()
+        wizard = self.env["tool.rental.late.return.wizard"].with_context(
+            action["context"]
+        ).create({"actual_return_date": today})
+        wizard.action_confirm_return()
+
+        self.assertEqual(order.state, "returned")
+        self.assertFalse(order.is_overdue)
+        self.assertFalse(order.activity_ids)
+        
+    def test_06_daily_rate_snapshot_immutable(self):
+        """Changing catalog daily_rate must not alter historical order lines or totals."""
+        order = self.env["tool.rental.order"].create({
+            "partner_id": self.partner.id,
+            "issue_date": date.today(),
+            "planned_return_date": date.today() + timedelta(days=3),
+            "line_ids": [(0, 0, {"tool_id": self.tool_drill.id, "days": 3})],
+        })
+        self.assertEqual(order.line_ids.daily_rate, 200.0)
+        self.assertEqual(order.amount_total, 600.0)
+
+        order.action_issue()
+        order.action_return()
+        self.assertEqual(order.state, "returned")
+
+        # Update catalog price on the tool
+        self.tool_drill.daily_rate = 350.0
+
+        # Existing order line and total must stay frozen at 100.0 / 300.0
+        self.assertEqual(order.line_ids.daily_rate, 200.0)
+        self.assertEqual(order.amount_total, 600.0)
+
+        # New order picks up the updated catalog rate
+        new_order = self.env["tool.rental.order"].create({
+            "partner_id": self.partner.id,
+            "issue_date": date.today(),
+            "planned_return_date": date.today() + timedelta(days=2),
+            "line_ids": [(0, 0, {"tool_id": self.tool_drill.id, "days": 2})],
+        })
+        self.assertEqual(new_order.line_ids.daily_rate, 350.0)
+        self.assertEqual(new_order.amount_total, 700.0)

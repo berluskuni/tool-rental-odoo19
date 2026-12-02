@@ -5,14 +5,12 @@ data_dir = /var/lib/odoo
 ; Database connection
 db_host = db
 db_port = 5432
-db_user = odoo
-db_password = odoo_secret_pass
-db_name = odoo_tool_rental
-dbfilter = ^odoo_tool_rental$
+db_user = ${POSTGRES_USER}
+db_password = ${POSTGRES_PASSWORD}
 list_db = False
 
 ; Master password
-admin_passwd = admin_master_secret
+admin_passwd = ${ODOO_ADMIN_PASSWD}
 
 ; Proxy & Multiprocessing
 proxy_mode = True
@@ -21,6 +19,8 @@ gevent_port = 8072
 max_cron_threads = 1
 
 ; Limits & Logging
+limit_memory_soft = 2147483648
+limit_memory_hard = 2684354560
 limit_time_cpu = 600
 limit_time_real = 1200
 log_level = info
