@@ -51,20 +51,6 @@ docker compose up -d --build
 - **Логин:** `admin`
 - **Пароль:** `admin`
 
-### 3. Загрузка украинской локализации (если требуется обновить переводы)
-
-```bash
-docker compose run --rm --no-deps odoo odoo \
-  -c /etc/odoo/odoo.conf \
-  -d odoo_tool_rental \
-  --load-language=uk_UA \
-  --i18n-overwrite \
-  -u tool_rental \
-  --stop-after-init \
-  --no-http
-docker compose restart odoo
-```
-
 ---
 
 ## Проверка платёжного вебхука
@@ -88,7 +74,7 @@ curl -i -s -X POST "$URL" \
 
 # 2. Неизвестный договор -> 404 Not Found
 BODY_404='{"order_ref": "RENT/2026/9999", "amount": 75.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_404"}'
-SIG_404=$(printf '\%s' "$BODY_404" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
+SIG_404=$(printf '%s' "$BODY_404" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
   -H "X-Signature: $SIG_404" \
@@ -96,7 +82,7 @@ curl -i -s -X POST "$URL" \
 
 # 3. Несовпадение суммы -> 422 Unprocessable Entity
 BODY_MISMATCH='{"order_ref": "RENT/2026/0001", "amount": 999.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_002"}'
-SIG_MISMATCH=$(printf '\%s' "$BODY_MISMATCH" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
+SIG_MISMATCH=$(printf '%s' "$BODY_MISMATCH" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
   -H "X-Signature: $SIG_MISMATCH" \
@@ -138,7 +124,7 @@ curl -i -s -X POST "$URL" \
 make test
 ```
 
-Тесты также автоматически запускаются в GitHub Actions при каждом `push` и `pull_request` в ветку `main`.
+Тесты также автоматически запускаются в GitHub Actions при каждом `push` в любую ветку и при создании/обновлении `pull_request` (например, в `main`).
 
 ## Что исправлено по итогам проверки
 
@@ -160,4 +146,4 @@ make test
 * Поэтому узнать, сколько стоила аренда в прошлом, уже невозможно — при миграции подставляется актуальная цена из каталога.
 
 **Makefile остался -U odoo**
-* Проверил Makefile — отдельного флага обновления модуля в самом вызове odoo там не было, а -U odoo относится к psql (пользователь БД odoo из .env), поэтому оставили его намеренно;
+* Проверил Makefile — отдельного флага обновления модуля в самом вызове odoo там не было, а -U odoo относится к psql (пользователь БД odoo из .env), поэтому оставил его намеренно;
