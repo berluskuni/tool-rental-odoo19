@@ -220,7 +220,7 @@ class TestToolRental(TransactionCase):
         # Update catalog price on the tool
         self.tool_drill.daily_rate = 350.0
 
-        # Existing order line and total must stay frozen at 100.0 / 300.0
+        # Existing order line and total must stay frozen at 200.0 / 600.0
         self.assertEqual(order.line_ids.daily_rate, 200.0)
         self.assertEqual(order.amount_total, 600.0)
 
