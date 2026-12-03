@@ -22,6 +22,9 @@
         "views/tool_rental_menus.xml",
         "report/tool_rental_order_report.xml"
         ],
+    "demo": [
+        "demo/tool_rental_demo.xml",
+    ],
     "installable": True,
     "application": True,
 }
