@@ -33,13 +33,16 @@ services:
       - ./addons:/mnt/extra-addons
       - ./config/odoo.conf.template:/etc/odoo/odoo.conf.template:ro
     command: >
-      bash -c "python3 -c 'import os; open(\"/tmp/odoo.conf\", \"w\").write(os.path.expandvars(open(\"/etc/odoo/odoo.conf.template\").read()))' &&
-      exec odoo -c /tmp/odoo.conf
-      -d ${POSTGRES_DB}
-      --db-filter=^${POSTGRES_DB}$
-      -i tool_rental
-      --with-demo"
-
+      bash -c '
+        set -e
+        python3 -c "import os; open(\"/tmp/odoo.conf\", \"w\").write(os.path.expandvars(open(\"/etc/odoo/odoo.conf.template\").read()))"
+        MARKER="/var/lib/odoo/.tool_rental_initialized"
+        if [ ! -f "$$MARKER" ]; then
+          odoo -c /tmp/odoo.conf -d "${POSTGRES_DB}" --db-filter="^${POSTGRES_DB}$" -i tool_rental --with-demo --stop-after-init
+          touch "$$MARKER"
+        fi
+        exec odoo -c /tmp/odoo.conf -d "${POSTGRES_DB}" --db-filter="^${POSTGRES_DB}$"
+      '
   nginx:
     image: nginx:alpine
     restart: unless-stopped
