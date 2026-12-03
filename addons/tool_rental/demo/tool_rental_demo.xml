@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Демо-клиент -->
+        <record id="demo_partner_customer_1" model="res.partner">
+            <field name="name">Demo Construction Client</field>
+            <field name="email">demo.customer@example.com</field>
+            <field name="phone">+380500000000</field>
+        </record>
+
+        <record id="demo_tool_item_1" model="tool.rental.item">
+            <field name="name">Rotary Hammer Demo</field>
+            <field name="inventory_number">TR-INV-001</field>
+            <field name="daily_rate">25.0</field>
+        </record>
+
+        <record id="demo_tool_item_2" model="tool.rental.item">
+            <field name="name">Angle Grinder Demo</field>
+            <field name="inventory_number">TR-INV-002</field>
+            <field name="daily_rate">15.0</field>
+        </record>
+
+        
+        <record id="demo_rental_order_1" model="tool.rental.order">
+            <field name="partner_id" ref="demo_partner_customer_1"/>
+            <field name="issue_date" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="planned_return_date" eval="(datetime.now() + timedelta(days=3)).strftime('%Y-%m-%d')"/>
+        </record>
+
+        
+        <record id="demo_rental_order_line_1" model="tool.rental.order.line">
+            <field name="order_id" ref="demo_rental_order_1"/>
+            <field name="tool_id" ref="demo_tool_item_1"/>
+            <field name="days">3</field>
+        </record>
+    </data>
+</odoo>

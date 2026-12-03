@@ -13,19 +13,19 @@
 ## Основной функционал
 
 1. **Учёт инструмента и договоров аренды:**
-   - Справочник инструментов с инвентарными номерами, суточной ставкой и контролем доступности.
-   - Автоматическая нумерация договоров аренды по последовательности `RENT/YYYY/XXXX` (например, `RENT/2026/0001`).
-   - Жизненный цикл заказа: `Draft` (Чернетка) → `Rented` (Видано) → `Paid` (Оплачено) → `Returned` (Повернуто), а также отмена (`Cancelled`).
-   - Расчёт итоговой суммы аренды по позициям и сроку проката, фиксация фактической даты возврата и контроль просрочки (мастер возврата с расчётом пени).
+  - Справочник инструментов с инвентарными номерами, суточной ставкой и контролем доступности.
+  - Автоматическая нумерация договоров аренды по последовательности `RENT/YYYY/XXXX` (например, `RENT/2026/0001`).
+  - Жизненный цикл заказа: `Draft` (Чернетка) → `Rented` (Видано) → `Paid` (Оплачено) → `Returned` (Повернуто), а также отмена (`Cancelled`).
+  - Расчёт итоговой суммы аренды по позициям и сроку проката, фиксация фактической даты возврата и контроль просрочки (мастер возврата с расчётом пени).
 
 2. **Ролевая модель доступа:**
-   - `group_tool_rental_user` (*Прокат інструменту: Користувач*) — создание и ведение договоров аренды, оформление выдачи и возврата без права удаления записей и отмены договоров.
-   - `group_tool_rental_manager` (*Прокат інструменту: Менеджер*) — полный доступ к справочникам, настройкам, отмене и удалению договоров.
+  - `group_tool_rental_user` (*Прокат інструменту: Користувач*) — создание и ведение договоров аренды, оформление выдачи и возврата без права удаления записей и отмены договоров.
+  - `group_tool_rental_manager` (*Прокат інструменту: Менеджер*) — полный доступ к справочникам, настройкам, отмене и удалению договоров.
 
 3. **Платёжный вебхук (`HMAC-SHA256`):**
-   - Эндпоинт `POST /tool_rental/webhook/payment` принимает уведомления об оплате в формате JSON.
-   - Аутентификация запроса выполняется по заголовку `X-Signature` — шестнадцатеричному HMAC-SHA256 от сырого тела запроса (`raw body`) с использованием секрета из системного параметра `tool_rental.webhook_secret`.
-   - Обеспечена идемпотентность по `transaction_id`: повторная отправка подтверждённой транзакции возвращает `200 OK` (`"idempotent": true`) без повторного изменения состояния заказа.
+  - Эндпоинт `POST /tool_rental/webhook/payment` принимает уведомления об оплате в формате JSON.
+  - Аутентификация запроса выполняется по заголовку `X-Signature` — шестнадцатеричному HMAC-SHA256 от сырого тела запроса (`raw body`) с использованием секрета из системного параметра `tool_rental.webhook_secret`.
+  - Обеспечена идемпотентность по `transaction_id`: повторная отправка подтверждённой транзакции возвращает `200 OK` (`"idempotent": true`) без повторного изменения состояния заказа.
 
 ---
 
@@ -69,56 +69,70 @@ docker compose restart odoo
 
 ## Проверка платёжного вебхука
 
-Для перевода договора в статус **Paid** (`Оплачено`) отправьте POST-запрос на `/tool_rental/webhook/payment` с подписью `X-Signature`:
+Для перевода договора в статус **Paid** (`Оплачено`) отправьте POST-запрос на `/tool_rental/webhook/payment` с подписью `X-Signature`.
+
+После развёртывания окружения в системе создаётся демо-договор `RENT/2026/0001` на сумму `75.00 USD` в статусе `draft`.
+
+### 1. Проверка обработки ошибок (`401`, `404`, `422`)
 
 ```bash
 SECRET="change-me-webhook-secret"
 URL="http://localhost:8080/tool_rental/webhook/payment"
 
-# 1. Valid payment -> 200 OK ("idempotent": false, "state": "paid")
-BODY_001='{"order_ref": "RENT/2026/0001", "amount": 500.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_001"}'
-SIG_001=$(printf '%s' "$BODY_001" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
-
+# 1. Неверная подпись -> 401 Unauthorized
+BODY_BAD='{"order_ref": "RENT/2026/0001", "amount": 75.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_001"}'
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -H "X-Signature: $SIG_001" \
-  --data-raw "$BODY_001"
+  -H "X-Signature: invalid_signature" \
+  --data-raw "$BODY_BAD"
 
-# 2. Duplicate webhook with the same transaction_id -> 200 OK ("idempotent": true, "state": "paid")
+# 2. Неизвестный договор -> 404 Not Found
+BODY_404='{"order_ref": "RENT/2026/9999", "amount": 75.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_404"}'
+SIG_404=$(printf '\%s' "$BODY_404" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -H "X-Signature: $SIG_001" \
-  --data-raw "$BODY_001"
+  -H "X-Signature: $SIG_404" \
+  --data-raw "$BODY_404"
 
-# 3. Invalid signature -> 401 Unauthorized
-curl -i -s -X POST "$URL" \
-  -H "Content-Type: application/json" \
-  -H "X-Signature: 0000000000000000000000000000000000000000000000000000000000000000" \
-  --data-raw "$BODY_001"
-
-# 4. Transaction ID already used on another order -> 409 Conflict
-BODY_CONFLICT='{"order_ref": "RENT/2026/0002", "amount": 500.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_001"}'
-SIG_CONFLICT=$(printf '%s' "$BODY_CONFLICT" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
-
-curl -i -s -X POST "$URL" \
-  -H "Content-Type: application/json" \
-  -H "X-Signature: $SIG_CONFLICT" \
-  --data-raw "$BODY_CONFLICT"
-
-# 5. Amount mismatch -> 422 Unprocessable Entity
-BODY_MISMATCH='{"order_ref": "RENT/2026/0002", "amount": 999.00, "currency": "UAH", "status": "success", "transaction_id": "tx_demo_003"}'
-SIG_MISMATCH=$(printf '%s' "$BODY_MISMATCH" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
-
+# 3. Несовпадение суммы -> 422 Unprocessable Entity
+BODY_MISMATCH='{"order_ref": "RENT/2026/0001", "amount": 999.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_002"}'
+SIG_MISMATCH=$(printf '\%s' "$BODY_MISMATCH" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
   -H "X-Signature: $SIG_MISMATCH" \
   --data-raw "$BODY_MISMATCH"
+```
 
----
+### 2. Перевод демо-договора в `rented` и подтверждение оплаты (`200 OK`)
+
+По умолчанию демо-договор `RENT/2026/0001` создаётся в статусе `draft` (черновик), а оплата по бизнес-логике принимается только для уже выданных договоров (`rented`). Чтобы протестировать успешную оплату через `curl` без захода в веб-интерфейс, сначала необходимо авторизоваться и перевести договор из `draft` в `rented` вызовом метода `action_issue`:
+
+```bash
+# 4. Авторизация администратора и сохранение cookie сессии
+curl -s -c /tmp/odoo_cookie.txt -X POST "http://localhost:8080/web/session/authenticate" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"call","params":{"db":"odoo_tool_rental","login":"admin","password":"admin"}}' > /dev/null
+
+# 5. Перевод демо-договора RENT/2026/0001 (id=1) из draft в rented
+curl -s -b /tmp/odoo_cookie.txt -X POST "http://localhost:8080/web/dataset/call_kw" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"call","params":{"model":"tool.rental.order","method":"action_issue","args":[[1]],"kwargs":{}}}'
+
+# 6. Валидная оплата -> 200 OK (договор переходит в paid)
+SECRET="change-me-webhook-secret"
+URL="http://localhost:8080/tool_rental/webhook/payment"
+BODY_VALID='{"order_ref": "RENT/2026/0001", "amount": 75.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_001"}'
+SIG_VALID=$(printf '\%s' "$BODY_VALID" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
+
+curl -i -s -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Signature: $SIG_VALID" \
+  --data-raw "$BODY_VALID"
+```
 
 ## Запуск автотестов
 
-Модуль покрыт unit- и интеграционными тестами (проверка бизнес-логики, прав доступа и HMAC-подписи вебхука):
+Модуль покрыт unit- и интеграционными тестами (проверка бизнес-логики, прав доступа, параллельной выдачи, конфликтных транзакций и HMAC-подписи вебхука):
 
 ```bash
 make test
@@ -131,20 +145,4 @@ make test
 - **Секреты и конфигурация:** убрали зашитые пароли и секреты из конфигов; пароли БД, `ODOO_ADMIN_PASSWD` и `ODOO_WEBHOOK_SECRET` подтягиваются из `.env` (шаблон — `.env.example`), а конфигурация собирается из `config/odoo.conf.template` при запуске.
 - **Фиксация ставки в договорах:** суточная ставка копируется в строку заказа при подборе инструмента и создании строки, после чего не меняется при правке цены в каталоге; для уже существующих записей при обновлении модуля добавлен скрипт `post-migrate.py`.
 - **Обработка повторных вебхуков:** добавлена уникальность идентификатора транзакции (`payment_reference`), блокировка заказа на время обработки и проверка повторов даже после статуса *Returned* — повторный запрос с тем же `transaction_id` возвращает `200 OK` (`"idempotent": true`), а дубль того же `transaction_id` на другой заказ отклоняется с конфликтом.
-- **Запуск, лимиты и CI:**  добавлены лимиты памяти в шаблон конфига и переведён GitHub Actions на запуск `make test` при `push` в любую ветку.
-
-### Защита от двойной выдачи при параллельных запросах
-
-Сейчас доступность инструмента проверяется при переводе заказа в статус выдачи (`rented` / `paid`). Если два запроса на выдачу одного и того же инструмента придут одновременно, оба могут пройти проверку до фиксации изменений. Чтобы полностью закрыть этот случай, перед сменой статуса на выдачу нужно брать блокировку строки/заказа до сохранения статуса и повторно проверять доступность инструмента уже внутри заблокированного шага — тогда второй параллельный запрос получит отказ.
-
-### Флаг запуска `-i tool_rental` и инициализация демоданных (`post_init_hook`)
-
-Сейчас в команде запуска контейнера Odoo указан флаг `-i tool_rental`, чтобы при развёртывании с нуля (`docker compose down -v && docker compose up -d`) модуль автоматически устанавливался, отрабатывал `post_init_hook` и создавались демоданные (`RENT/2026/0001`, `RENT/2026/0002` и отдельные тестовые инструменты) «из коробки» без ручной настройки.
-
-**Компромисс:** наличие `-i tool_rental` в команде запуска контейнера означает, что Odoo выполняет проход инициализации модуля при каждом перезапуске контейнера, а не только при первичной установке. Для этого тестового окружения приоритетом был гарантированный автозапуск на чистой базе при минимальных правках, поэтому текущая конфигурация оставлена максимально простой.
-
-**Варианты доработки (опционально):**
-1. **Условная инициализация через кастомный `entrypoint`:** перед запуском Odoo проверять, создана ли база и установлен ли модуль `tool_rental`; передавать `-i tool_rental` только при первом запуске, а при последующих рестартах стартовать обычный `odoo` без `-i`.
-2. **Разделение первичной инициализации и основного сервиса:** вынести установку модуля в отдельный одноразовый шаг/сервис при разворачивании окружения, оставив основной контейнер Odoo без флага `-i`.
-
-Если потребуется реализовать один из этих вариантов — готов добавить отдельным коммитом, в противном случае оставляем текущую рабочую схему.
+- **Запуск, лимиты и CI:** добавлены лимиты памяти в шаблон конфига и переведён GitHub Actions на запуск `make test` при `push` в любую ветку.

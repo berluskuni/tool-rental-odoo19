@@ -6,7 +6,7 @@ import logging
 import math
 import os
 
-from psycopg2 import IntegrityError, OperationalError
+from psycopg2 import IntegrityError
 
 from odoo import _, http
 from odoo.http import Response, request
@@ -160,22 +160,12 @@ class ToolRentalPaymentWebhookController(http.Controller):
                 status=404,
             )
 
-        # Acquire row-level lock to serialize concurrent webhook deliveries for the same order
-        try:
-            with request.env.cr.savepoint():
-                request.env.cr.execute(
-                    "SELECT id FROM tool_rental_order WHERE id = %s FOR UPDATE NOWAIT",
-                    (order.id,),
-                )
-        except OperationalError:
-            self._log_request(transaction_id, "409_concurrent_update")
-            return self._json_response(
-                {
-                    "status": "error",
-                    "message": f"Order '{order.name}' is currently being processed",
-                },
-                status=409,
-            )
+        # Acquire row-level lock without NOWAIT so concurrent deliveries wait or let Odoo
+        # retry serialization conflicts cleanly instead of returning 409.
+        request.env.cr.execute(
+            "SELECT id FROM tool_rental_order WHERE id = %s FOR UPDATE",
+            (order.id,),
+        )
 
         order.invalidate_recordset(["state", "payment_reference", "amount_total"])
 

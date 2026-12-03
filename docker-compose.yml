@@ -38,7 +38,7 @@ services:
       -d ${POSTGRES_DB}
       --db-filter=^${POSTGRES_DB}$
       -i tool_rental
-      --without-demo=True"
+      --with-demo"
 
   nginx:
     image: nginx:alpine
