@@ -108,7 +108,7 @@ curl -s -b /tmp/odoo_cookie.txt -X POST "http://localhost:8080/web/dataset/call_
 SECRET="change-me-webhook-secret"
 URL="http://localhost:8080/tool_rental/webhook/payment"
 BODY_VALID='{"order_ref": "RENT/2026/0001", "amount": 75.00, "currency": "USD", "status": "success", "transaction_id": "tx_demo_001"}'
-SIG_VALID=$(printf '\%s' "$BODY_VALID" | openssl dgst -sha256 -hmac "$SECRET" \vert{} awk '{print $NF}')
+SIG_VALID=$(printf '%s' "$BODY_VALID" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
 
 curl -i -s -X POST "$URL" \
   -H "Content-Type: application/json" \
