@@ -91,6 +91,39 @@ class ToolRentalOrder(models.Model):
         required=True,
         tracking=True,
     )
+    deposit_amount = fields.Float(
+        string="Deposit Amount",
+        digits=(16, 2),
+        default=0.0,
+        tracking=True,
+    )
+    deposit_retained_amount = fields.Float(
+        string="Retained Deposit",
+        digits=(16, 2),
+        default=0.0,
+        readonly=True,
+        copy=False,
+        tracking=True,
+    )
+    deposit_refunded_amount = fields.Float(
+        string="Refunded Deposit",
+        compute="_compute_deposit_refunded_amount",
+        store=True,
+        digits=(16, 2),
+    )
+    deposit_state = fields.Selection(
+        selection=[
+            ("none", "No Deposit"),
+            ("held", "Held"),
+            ("returned", "Returned"),
+            ("partially_retained", "Partially Retained"),
+            ("retained", "Retained"),
+        ],
+        string="Deposit Status",
+        default="none",
+        copy=False,
+        tracking=True,
+    )
 
     @api.depends("line_ids.subtotal")
     def _compute_amount_total(self):
@@ -146,6 +179,32 @@ class ToolRentalOrder(models.Model):
                         "The following tool(s) are already booked for overlapping dates (%s - %s): %s"
                     )
                     % (order.issue_date, order.planned_return_date, tools_str)
+                    
+                )
+                
+    @api.depends("deposit_amount", "deposit_retained_amount")
+    def _compute_deposit_refunded_amount(self):
+        for order in self:
+            refunded = (order.deposit_amount or 0.0) - (order.deposit_retained_amount or 0.0)
+            order.deposit_refunded_amount = max(refunded, 0.0)
+
+    @api.onchange("line_ids")
+    def _onchange_line_ids_deposit(self):
+        for order in self:
+            if order.state == "draft":
+                regular_lines = order.line_ids.filtered(lambda l: not l.is_penalty and l.tool_id)
+                order.deposit_amount = sum(regular_lines.mapped("tool_id.deposit_amount"))
+
+    @api.constrains("deposit_amount", "deposit_retained_amount")
+    def _check_deposit_amounts(self):
+        for order in self:
+            if order.deposit_amount < 0:
+                raise ValidationError(_("Deposit amount cannot be negative."))
+            if order.deposit_retained_amount < 0:
+                raise ValidationError(_("Retained deposit cannot be negative."))
+            if order.deposit_retained_amount > order.deposit_amount + 1e-6:
+                raise ValidationError(
+                    _("Retained deposit cannot exceed the total deposit amount.")
                 )
 
     @api.model_create_multi
@@ -156,6 +215,20 @@ class ToolRentalOrder(models.Model):
                     self.env["ir.sequence"].next_by_code("tool.rental.order")
                     or _("New")
                 )
+        for vals in vals_list:
+            if "deposit_amount" not in vals and vals.get("line_ids"):
+                tool_ids = [
+                    cmd[2]["tool_id"]
+                    for cmd in vals["line_ids"]
+                    if isinstance(cmd, (list, tuple))
+                    and len(cmd) == 3
+                    and cmd[0] == 0
+                    and isinstance(cmd[2], dict)
+                    and cmd[2].get("tool_id")
+                ]
+                if tool_ids:
+                    tools = self.env["tool.rental.item"].browse(tool_ids)
+                    vals["deposit_amount"] = sum(tools.mapped("deposit_amount"))
         return super().create(vals_list)
 
     def action_issue(self):
@@ -165,6 +238,7 @@ class ToolRentalOrder(models.Model):
             if not order.line_ids:
                 raise UserError(_("Cannot issue an order without tool lines."))
             order.state = "rented"
+            order.deposit_state = "held" if order.deposit_amount > 0 else "none"
 
     def action_return(self):
         self.ensure_one()
@@ -187,6 +261,8 @@ class ToolRentalOrder(models.Model):
             "actual_return_date": today,
             "state": "returned",
             "is_overdue": False,
+            "deposit_retained_amount": 0.0,
+            "deposit_state": "returned" if self.deposit_state == "held" else self.deposit_state,
         })
         self.activity_feedback(["mail.mail_activity_data_todo"])
         return True
@@ -200,6 +276,8 @@ class ToolRentalOrder(models.Model):
             order.write({
                 "state": "cancelled",
                 "is_overdue": False,
+                "deposit_retained_amount": 0.0,
+                "deposit_state": "returned" if order.deposit_state == "held" else order.deposit_state,
             })
 
     @api.model
@@ -263,17 +341,29 @@ class ToolRentalOrderLine(models.Model):
         digits=(16, 2),
     )
     
+    def _get_penalty_multiplier(self):
+        raw_val = self.env["ir.config_parameter"].sudo().get_param(
+            "tool_rental.penalty_multiplier", "1.5"
+        )
+        try:
+            multiplier = float(raw_val)
+        except (ValueError, TypeError):
+            multiplier = 1.5
+        return multiplier if multiplier >= 0 else 1.5
+
+    @api.depends("daily_rate", "days", "is_penalty")
+    def _compute_subtotal(self):
+        penalty_multiplier = self._get_penalty_multiplier()
+        for line in self:
+            multiplier = penalty_multiplier if line.is_penalty else 1.0
+            line.subtotal = (line.daily_rate or 0.0) * line.days * multiplier
+    
     @api.onchange("tool_id")
     def _onchange_tool_id(self):
         for line in self:
             if line.tool_id:
                 line.daily_rate = line.tool_id.daily_rate
 
-    @api.depends("daily_rate", "days", "is_penalty")
-    def _compute_subtotal(self):
-        for line in self:
-            multiplier = 1.5 if line.is_penalty else 1.0
-            line.subtotal = (line.daily_rate or 0.0) * line.days * multiplier
     
     @api.constrains("days")
     def _check_days(self):

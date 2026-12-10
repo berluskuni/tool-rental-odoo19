@@ -64,6 +64,16 @@
                             <field name="is_overdue" readonly="1"/>
                         </group>
                     </group>
+                    <group string="Deposit" invisible="deposit_amount == 0 and deposit_state == 'none'">
+                        <group>
+                            <field name="deposit_amount" readonly="state != 'draft'"/>
+                            <field name="deposit_state" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="deposit_retained_amount" readonly="1"/>
+                            <field name="deposit_refunded_amount" readonly="1"/>
+                        </group>
+                    </group>
                     <notebook>
                         <page string="Tools" name="lines">
                             <field name="line_ids" readonly="state != 'draft'">

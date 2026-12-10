@@ -29,6 +29,11 @@ class ToolRentalItem(models.Model):
         inverse_name="tool_id",
         string="Rental Lines",
     )
+    deposit_amount = fields.Float(
+        string="Deposit Amount",
+        digits=(16, 2),
+        default=0.0,
+    )
 
     _inventory_number_uniq = models.Constraint(
         "UNIQUE(inventory_number)",
@@ -62,3 +67,11 @@ class ToolRentalItem(models.Model):
         for item in self:
             if item.daily_rate < 0:
                 raise ValidationError(_("Daily rate cannot be negative."))
+            
+    @api.constrains("daily_rate", "deposit_amount")
+    def _check_amounts(self):
+        for item in self:
+            if item.daily_rate < 0:
+                raise ValidationError(_("Daily rate cannot be negative."))
+            if item.deposit_amount < 0:
+                raise ValidationError(_("Deposit amount cannot be negative."))
