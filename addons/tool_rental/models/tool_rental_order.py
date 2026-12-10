@@ -109,29 +109,43 @@ class ToolRentalOrder(models.Model):
                     _("Planned return date cannot be earlier than the issue date.")
                 )
 
-    @api.constrains("state", "line_ids")
+    @api.constrains("state", "line_ids", "issue_date", "planned_return_date")
     def _check_tools_availability(self):
         for order in self:
             if order.state not in ("rented", "paid"):
                 continue
-            regular_lines = order.line_ids.filtered(lambda l: not l.is_penalty)
+            if not order.issue_date or not order.planned_return_date:
+                continue
+
+            regular_lines = order.line_ids.filtered(lambda l: not l.is_penalty and l.tool_id)
             tool_ids = regular_lines.mapped("tool_id").ids
             if not tool_ids:
                 continue
+
             if len(tool_ids) != len(set(tool_ids)):
                 raise ValidationError(
                     _("The same tool cannot appear multiple times in one active order.")
                 )
-            conflicting_lines = self.env["tool.rental.order.line"].search([
-                ("order_id", "!=", order.id),
+
+            domain = [
                 ("order_id.state", "in", ("rented", "paid")),
                 ("tool_id", "in", tool_ids),
-            ])
+                ("order_id.issue_date", "<=", order.planned_return_date),
+                ("order_id.planned_return_date", ">=", order.issue_date),
+            ]
+            if isinstance(order.id, int):
+                domain.append(("order_id", "!=", order.id))
+
+            conflicting_lines = self.env["tool.rental.order.line"].search(domain)
             if conflicting_lines:
-                tools_str = ", ".join(conflicting_lines.mapped("tool_id.display_name"))
+                tools_str = ", ".join(
+                    sorted(set(conflicting_lines.mapped("tool_id.display_name")))
+                )
                 raise ValidationError(
-                    _("The following tool(s) are already rented in another active order: %s")
-                    % tools_str
+                    _(
+                        "The following tool(s) are already booked for overlapping dates (%s - %s): %s"
+                    )
+                    % (order.issue_date, order.planned_return_date, tools_str)
                 )
 
     @api.model_create_multi

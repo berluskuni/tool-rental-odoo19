@@ -134,9 +134,27 @@
         </field>
     </record>
 
+    <record id="view_tool_rental_order_calendar" model="ir.ui.view">
+        <field name="name">tool.rental.order.calendar</field>
+        <field name="model">tool.rental.order</field>
+        <field name="arch" type="xml">
+            <calendar string="Rental Schedule"
+                      date_start="issue_date"
+                      date_stop="planned_return_date"
+                      color="state"
+                      mode="month"
+                      quick_create="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id" filters="1" invisible="1"/>
+                <field name="state" filters="1" invisible="1"/>
+            </calendar>
+        </field>
+    </record>
+
     <record id="action_tool_rental_order" model="ir.actions.act_window">
         <field name="name">Rental Orders</field>
         <field name="res_model">tool.rental.order</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">list,calendar,kanban,form</field>
     </record>
 </odoo>
