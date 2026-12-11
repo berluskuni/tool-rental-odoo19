@@ -30,6 +30,7 @@
                         <p><strong>Planned Return Date:</strong> <span t-field="o.planned_return_date"/></p>
                         <p t-if="o.actual_return_date"><strong>Actual Return Date:</strong> <span t-field="o.actual_return_date"/></p>
                         <p><strong>Status:</strong> <span t-field="o.state"/></p>
+                        <p t-if="o.is_overdue" class="text-danger"><strong>Overdue</strong></p>
                         <p t-if="o.payment_reference"><strong>Payment Reference:</strong> <span t-field="o.payment_reference"/></p>
                     </div>
                 </div>
@@ -70,6 +71,31 @@
                         </table>
                     </div>
                 </div>
+
+                <t t-if="o.deposit_amount or o.deposit_state != 'none'">
+                    <div class="row justify-content-end mt-2">
+                        <div class="col-4">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Deposit Amount</td>
+                                    <td class="text-end"><span t-field="o.deposit_amount"/></td>
+                                </tr>
+                                <tr t-if="o.deposit_state != 'none'">
+                                    <td>Deposit Status</td>
+                                    <td class="text-end"><span t-field="o.deposit_state"/></td>
+                                </tr>
+                                <tr t-if="o.deposit_retained_amount">
+                                    <td>Retained Deposit</td>
+                                    <td class="text-end"><span t-field="o.deposit_retained_amount"/></td>
+                                </tr>
+                                <tr t-if="o.deposit_state != 'none'">
+                                    <td>Refunded Deposit</td>
+                                    <td class="text-end"><span t-field="o.deposit_refunded_amount"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </t>
 
                 <div class="row mt64">
                     <div class="col-6">
