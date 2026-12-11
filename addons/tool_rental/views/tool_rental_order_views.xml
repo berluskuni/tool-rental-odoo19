@@ -165,6 +165,6 @@
     <record id="action_tool_rental_order" model="ir.actions.act_window">
         <field name="name">Rental Orders</field>
         <field name="res_model">tool.rental.order</field>
-        <field name="view_mode">list,calendar,kanban,form</field>
+        <field name="view_mode">list,calendar,kanban,graph,pivot,form</field>
     </record>
 </odoo>

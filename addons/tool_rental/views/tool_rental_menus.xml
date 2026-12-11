@@ -17,4 +17,15 @@
               parent="menu_tool_rental_root"
               action="action_tool_rental_item"
               sequence="20"/>
+
+    <menuitem id="menu_tool_rental_reporting"
+              name="Reporting"
+              parent="menu_tool_rental_root"
+              sequence="30"/>
+
+    <menuitem id="menu_tool_rental_line_analysis"
+              name="Rental Lines Analysis"
+              parent="menu_tool_rental_reporting"
+              action="action_tool_rental_order_line_analysis"
+              sequence="10"/>
 </odoo>
