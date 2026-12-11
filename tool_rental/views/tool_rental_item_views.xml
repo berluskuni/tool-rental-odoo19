@@ -28,7 +28,8 @@
                     <group>
                         <group>
                             <field name="inventory_number"/>
-                            <field name="daily_rate"/>
+                            <field name="daily_rate"/>  
+                            <field name="deposit_amount"/>
                         </group>
                         <group>
                             <field name="is_available"/>
@@ -48,6 +49,37 @@
                 <field name="inventory_number"/>
             </search>
         </field>
+    </record>
+
+    <record id="view_tool_rental_order_line_graph" model="ir.ui.view">
+        <field name="name">tool.rental.order.line.graph</field>
+        <field name="model">tool.rental.order.line</field>
+        <field name="arch" type="xml">
+            <graph string="Rental Lines Analysis" type="bar" sample="1">
+                <field name="tool_id"/>
+                <field name="is_penalty"/>
+                <field name="subtotal" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_tool_rental_order_line_pivot" model="ir.ui.view">
+        <field name="name">tool.rental.order.line.pivot</field>
+        <field name="model">tool.rental.order.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Rental Lines Pivot" sample="1">
+                <field name="tool_id" type="row"/>
+                <field name="order_id" type="col"/>
+                <field name="subtotal" type="measure"/>
+                <field name="days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_tool_rental_order_line_analysis" model="ir.actions.act_window">
+        <field name="name">Rental Lines Analysis</field>
+        <field name="res_model">tool.rental.order.line</field>
+        <field name="view_mode">graph,pivot,list</field>
     </record>
 
     <record id="action_tool_rental_item" model="ir.actions.act_window">
