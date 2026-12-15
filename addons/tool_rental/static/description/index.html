@@ -1,0 +1,157 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced" style="max-width: 1140px; margin: 0 auto; padding: 32px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #212529;">
+        <!-- Hero Header -->
+        <div style="background: linear-gradient(135deg, #1f2937 0%, #374151 100%); color: #ffffff; border-radius: 12px; padding: 40px 32px; text-align: center; margin-bottom: 36px;">
+            <span style="display: inline-block; background-color: #f59e0b; color: #111827; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;">
+                Odoo 19 Community Edition &bull; LGPL-3
+            </span>
+            <h1 style="font-size: 34px; font-weight: 700; margin: 0 0 14px 0; color: #ffffff;">
+                Tool Rental Management
+            </h1>
+            <p style="font-size: 17px; line-height: 1.6; color: #e5e7eb; max-width: 780px; margin: 0 auto 24px auto;">
+                End-to-end equipment and tool rental lifecycle for Odoo 19 CE: anti-overbooking date validation,
+                visual rental schedule, status workflow (Draft, Rented, Paid, Returned), penalty line support,
+                revenue analytics, and printable rental agreements.
+            </p>
+            <div style="font-size: 13px; color: #d1d5db;">
+                Multi-language ready: <strong>English</strong> &bull; <strong>Ukrainian (Українська)</strong> &bull; <strong>Russian (Русский)</strong>
+            </div>
+        </div>
+
+        <!-- Key Highlights Grid -->
+        <h2 style="font-size: 24px; font-weight: 700; text-align: center; margin: 0 0 24px 0; color: #111827;">
+            Key Features
+        </h2>
+        <div class="row" style="display: flex; flex-wrap: wrap; margin: 0 -10px 28px -10px;">
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%; background-color: #ffffff;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 8px 0; color: #1f2937;">
+                        Anti-Overbooking &amp; Calendar Schedule
+                    </h3>
+                    <p style="font-size: 14px; line-height: 1.55; color: #4b5563; margin: 0;">
+                        Prevents double-booking of tools across overlapping rental periods and blocks duplicate tool lines
+                        within an active order. Includes an interactive calendar view for planning issue and return dates.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%; background-color: #ffffff;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 8px 0; color: #111827;">
+                        Order Lifecycle &amp; Return Workflow
+                    </h3>
+                    <p style="font-size: 14px; line-height: 1.55; color: #4b5563; margin: 0;">
+                        Clear stages from <strong>Draft</strong> to <strong>Rented</strong>, <strong>Paid</strong>, and <strong>Returned</strong>.
+                        One-click <strong>Return</strong> records the actual return date, tracks overdue flags and penalty lines,
+                        and logs every change in Chatter.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%; background-color: #ffffff;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 8px 0; color: #111827;">
+                        Revenue &amp; Order Analytics
+                    </h3>
+                    <p style="font-size: 14px; line-height: 1.55; color: #4b5563; margin: 0;">
+                        Switch seamlessly between list, calendar, pivot, and graph views with measures like
+                        <strong>Total Amount</strong> and <strong>Count</strong> to monitor rental volume and order totals.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%; background-color: #ffffff;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 8px 0; color: #111827;">
+                        Printable PDF Rental Agreement / Act
+                    </h3>
+                    <p style="font-size: 14px; line-height: 1.55; color: #4b5563; margin: 0;">
+                        QWeb PDF report presenting customer details, issue and planned/actual return dates,
+                        overdue status, rental and penalty lines, and handover totals.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Section -->
+        <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 24px 28px; margin-bottom: 36px;">
+            <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 14px 0; color: #111827;">
+                Complete Rental Workflow
+            </h2>
+            <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.75; color: #374151;">
+                <li><strong>Catalog Setup:</strong> Register tools with unique inventory numbers and daily rental rates.</li>
+                <li><strong>Order Creation:</strong> Select customer, responsible user, issue/planned return dates, and tools with automatic conflict checks.</li>
+                <li><strong>Issue &amp; Print:</strong> Move the order to <strong>Rented</strong> and print the PDF rental agreement / handover act.</li>
+                <li><strong>Overdue Monitoring:</strong> Scheduled cron job checks overdue rentals and tracks status clearly on orders.</li>
+                <li><strong>Return &amp; Audit:</strong> Click <strong>Return</strong> to record the actual return date, move the order to <strong>Returned</strong>, and keep a full Chatter audit trail.</li>
+            </ol>
+        </div>
+
+        <!-- Screenshots Section -->
+        <h2 style="font-size: 24px; font-weight: 700; text-align: center; margin: 0 0 24px 0; color: #111827;">
+            Screenshots
+        </h2>
+
+        <div style="margin-bottom: 28px; text-align: center;">
+            <h4 style="font-size: 16px; font-weight: 600; margin: 0 0 10px 0; color: #1f2937;">
+                1. Rental Orders List Across Statuses &amp; Totals
+            </h4>
+            <img src="screen_1_orders.png" alt="Rental Orders List View" style="max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"/>
+        </div>
+
+        <div style="margin-bottom: 28px; text-align: center;">
+            <h4 style="font-size: 16px; font-weight: 600; margin: 0 0 10px 0; color: #1f2937;">
+                2. Visual Rental Schedule (Month Calendar View)
+            </h4>
+            <img src="screen_2_calendar.png" alt="Rental Schedule Calendar" style="max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"/>
+        </div>
+
+        <div style="margin-bottom: 28px; text-align: center;">
+            <h4 style="font-size: 16px; font-weight: 600; margin: 0 0 10px 0; color: #1f2937;">
+                3. Returned Order Form with Actual Return Date &amp; Chatter History
+            </h4>
+            <img src="screen_3_deposit_wizard.png" alt="Returned Rental Order Form" style="max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"/>
+        </div>
+
+        <div style="margin-bottom: 36px; text-align: center;">
+            <h4 style="font-size: 16px; font-weight: 600; margin: 0 0 10px 0; color: #1f2937;">
+                4. Order Analytics by Total Amount
+            </h4>
+            <img src="screen_4_analytics.png" alt="Rental Order Graph Analytics" style="max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"/>
+        </div>
+
+        <!-- Configuration & Access Rights -->
+        <div class="row" style="display: flex; flex-wrap: wrap; margin: 0 -10px 28px -10px;">
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 10px 0; color: #111827;">
+                        Configuration &amp; Technical Notes
+                    </h3>
+                    <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.65; color: #4b5563;">
+                        <li><strong>Overdue Cron Job:</strong> Automated scheduled action monitors overdue rental periods.</li>
+                        <li><strong>Payment Webhook:</strong> Built-in JSON endpoint for automated payment confirmation by transaction reference.</li>
+                        <li><strong>Dependencies:</strong> Uses standard Odoo <code>base</code>, <code>contacts</code>, and <code>mail</code> modules with no external Python packages required.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6" style="padding: 10px; box-sizing: border-box;">
+                <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; height: 100%;">
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 10px 0; color: #111827;">
+                        Security &amp; Access Roles
+                    </h3>
+                    <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.65; color: #4b5563;">
+                        <li><strong>Tool Rental: User</strong> — create and manage rental orders, issue tools, and register returns.</li>
+                        <li><strong>Tool Rental: Manager</strong> — full access to tool catalog setup, order cancellation, and reporting.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Author -->
+        <div style="border-top: 1px solid #e5e7eb; padding-top: 20px; text-align: center; font-size: 13px; color: #6b7280;">
+            <p style="margin: 0 0 6px 0;">
+                Developed for <strong>Odoo 19.0 Community Edition</strong> &bull; Licensed under <strong>LGPL-3</strong>
+            </p>
+            <p style="margin: 0;">
+                Source &amp; Documentation: <a href="https://github.com/berluskuni/tool-rental-odoo19" style="color: #2563eb; text-decoration: none;">github.com/berluskuni/tool-rental-odoo19</a>
+            </p>
+        </div>
+    </div>
+</section>

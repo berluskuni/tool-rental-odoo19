@@ -7,3 +7,4 @@ __pycache__/
 .idea/
 *.dump
 *.sql
+README.ru.md
